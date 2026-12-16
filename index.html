@@ -173,30 +173,27 @@ function labelSprite(main, sub, scale=1) {
   return sp;
 }
 
-// concentric white disc + rings (the reference's layered circles)
-const disc = new THREE.Mesh(new THREE.CylinderGeometry(5.4, 5.7, .55, 96), whiteMat);
-disc.rotation.x = Math.PI/2;
-disc.position.z = -1.5;
-group.add(disc);
-const disc2 = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.8, .5, 96), whiteMat);
-disc2.rotation.x = Math.PI/2;
-disc2.position.z = -1.0;
-group.add(disc2);
-const disc3 = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.65, .45, 96), whiteMat);
-disc3.rotation.x = Math.PI/2;
-disc3.position.z = -.55;
-group.add(disc3);
-{ // soft drop shadow under the disc stack
+// big white sphere behind the center: from the front it reads as the
+// reference's concentric disc, from any angle it stays a solid ball
+const whiteSphere = new THREE.Mesh(new THREE.SphereGeometry(5.3, 80, 80), whiteMat);
+whiteSphere.position.z = -4.5;
+whiteSphere.scale.y = .92;
+group.add(whiteSphere);
+const innerSphere = new THREE.Mesh(new THREE.SphereGeometry(3.5, 72, 72), whiteMat);
+innerSphere.position.z = -3.3;
+innerSphere.scale.y = .92;
+group.add(innerSphere);
+{ // soft drop shadow behind the sphere
   const c=document.createElement('canvas'); c.width=c.height=256;
   const x=c.getContext('2d');
   const g=x.createRadialGradient(128,128,40,128,128,128);
-  g.addColorStop(0,'rgba(10,10,14,.42)'); g.addColorStop(.72,'rgba(10,10,14,.18)');
+  g.addColorStop(0,'rgba(10,10,14,.4)'); g.addColorStop(.72,'rgba(10,10,14,.16)');
   g.addColorStop(1,'rgba(10,10,14,0)');
   x.fillStyle=g; x.fillRect(0,0,256,256);
   const t=new THREE.CanvasTexture(c);
-  const sh=new THREE.Mesh(new THREE.PlaneGeometry(14.5,12.5),
+  const sh=new THREE.Mesh(new THREE.PlaneGeometry(15,13),
     new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));
-  sh.position.set(.7,-.9,-2.6);
+  sh.position.set(.8,-1.0,-5.2);
   group.add(sh);
 }
 
@@ -265,7 +262,8 @@ function ringLine(r, opacity, z=0, arc=Math.PI*2, rot=0) {
   }
   // grooves on the white disc
   [4.9,4.2,3.1,2.45].forEach((r,i)=>{
-    ringLine(r,.55,-.9+i*.12,Math.PI*(1.4+i*.18),i*2.1);
+    const z=-4.5+Math.sqrt(Math.max(0,5.3*5.3-r*r))+.06;
+    ringLine(r,.55,z,Math.PI*(1.4+i*.18),i*2.1);
   });
 }
 
