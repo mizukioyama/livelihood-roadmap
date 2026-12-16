@@ -64,7 +64,7 @@
 </header>
 <div id="title"><h1>生計ロードマップ</h1><p>粒子とノイズ、同心円の地図</p></div>
 <aside id="panel" aria-live="polite"></aside>
-<div id="hint">ドラッグで回転 ／ 球体をタップで詳細・展開</div>
+<div id="hint">球体をタップで詳細・展開</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -116,7 +116,8 @@ controls.minDistance = 12;
 controls.maxDistance = 64;
 controls.maxPolarAngle = Math.PI * .74;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-controls.autoRotate = !reduced;
+controls.autoRotate = false;
+controls.enableRotate = false;
 controls.autoRotateSpeed = .5;
 renderer.domElement.addEventListener('pointerdown', () => controls.autoRotate = false, {once:true});
 
