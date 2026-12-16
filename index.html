@@ -173,19 +173,22 @@ function labelSprite(main, sub, scale=1) {
   return sp;
 }
 
-// concentric white disc stack (flat, as in the reference)
+// white base: flat disc stack, separated behind the spheres and never rotated
+const baseGroup = new THREE.Group();
+baseGroup.position.set(group.position.x, 0, -3.2);
+scene.add(baseGroup);
 const disc = new THREE.Mesh(new THREE.CylinderGeometry(5.4, 5.7, .55, 96), whiteMat);
 disc.rotation.x = Math.PI/2;
 disc.position.z = -1.5;
-group.add(disc);
+baseGroup.add(disc);
 const disc2 = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.8, .5, 96), whiteMat);
 disc2.rotation.x = Math.PI/2;
 disc2.position.z = -1.0;
-group.add(disc2);
+baseGroup.add(disc2);
 const disc3 = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.65, .45, 96), whiteMat);
 disc3.rotation.x = Math.PI/2;
 disc3.position.z = -.55;
-group.add(disc3);
+baseGroup.add(disc3);
 { // soft drop shadow under the disc stack
   const c=document.createElement('canvas'); c.width=c.height=256;
   const x=c.getContext('2d');
@@ -196,8 +199,8 @@ group.add(disc3);
   const t=new THREE.CanvasTexture(c);
   const sh=new THREE.Mesh(new THREE.PlaneGeometry(14.5,12.5),
     new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));
-  sh.position.set(.7,-.9,-2.6);
-  group.add(sh);
+  sh.position.set(.7,-.9,-1.2);
+  baseGroup.add(sh);
 }
 
 function ringLine(r, opacity, z=0, arc=Math.PI*2, rot=0) {
@@ -309,14 +312,15 @@ const fieldBase=fieldPos.slice();
 const pickables=[];
 // center sphere
 const center=new THREE.Mesh(new THREE.SphereGeometry(1.85,64,64), blackMat);
+center.position.z = 1.4;
 center.userData={node:DATA};
 group.add(center); pickables.push(center);
 const core=new THREE.Mesh(new THREE.SphereGeometry(.78,48,48),blackMat);
-core.position.set(0,0,1.55);
+core.position.set(0,0,2.95);
 core.userData={node:DATA};
 group.add(core); pickables.push(core);
 const centerLabel=labelSprite('月50万円','',.95);
-centerLabel.position.set(0,-2.75,.6);
+centerLabel.position.set(0,-2.75,1.8);
 group.add(centerLabel);
 
 const folders=[];
@@ -424,6 +428,7 @@ const clock=new THREE.Clock();
       sm.sl.material.opacity=THREE.MathUtils.clamp(e*1.4,0,1);
     }
   }
+  baseGroup.quaternion.copy(camera.quaternion);
   controls.update();
   renderer.render(scene,camera);
 })();
