@@ -151,7 +151,8 @@ function noiseTexture(base, fleck, n=9000) {
 const blackTex = noiseTexture('#101013', '#ffffff');
 const whiteTex = noiseTexture('#fafafa', '#101013', 1400);
 const blackMat = new THREE.MeshStandardMaterial({map:blackTex, roughness:.32, metalness:.25});
-const whiteMat = new THREE.MeshStandardMaterial({map:whiteTex, roughness:.55, metalness:.05, emissive:0x888888, emissiveMap:whiteTex});
+const whiteMat = new THREE.MeshStandardMaterial({map:whiteTex, roughness:.55, metalness:.05});
+const baseMat = new THREE.MeshStandardMaterial({color:0xf7f7f8, roughness:.6, metalness:.02, emissive:0x555555});
 
 function labelSprite(main, sub, scale=1) {
   const W=560,H=sub?190:130,c=document.createElement('canvas');
@@ -179,15 +180,15 @@ const baseGroup = new THREE.Group();
 scene.add(camera);
 camera.add(baseGroup);
 baseGroup.position.set(innerWidth > innerHeight ? -4.9 : 0, 0, -34);
-const disc = new THREE.Mesh(new THREE.CylinderGeometry(5.4, 5.7, .55, 96), whiteMat);
+const disc = new THREE.Mesh(new THREE.CylinderGeometry(5.4, 5.7, .55, 96), baseMat);
 disc.rotation.x = Math.PI/2;
 disc.position.z = -1.5;
 baseGroup.add(disc);
-const disc2 = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.8, .5, 96), whiteMat);
+const disc2 = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.8, .5, 96), baseMat);
 disc2.rotation.x = Math.PI/2;
 disc2.position.z = -1.0;
 baseGroup.add(disc2);
-const disc3 = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.65, .45, 96), whiteMat);
+const disc3 = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.65, .45, 96), baseMat);
 disc3.rotation.x = Math.PI/2;
 disc3.position.z = -.55;
 baseGroup.add(disc3);
@@ -430,6 +431,10 @@ const clock=new THREE.Clock();
       sm.sl.material.opacity=THREE.MathUtils.clamp(e*1.4,0,1);
     }
   }
+  const camDist = camera.position.length();
+  baseGroup.position.z = -(camDist + 10);
+  const bs = (camDist + 10) / 40;
+  baseGroup.scale.set(bs, bs, bs);
   controls.update();
   renderer.render(scene,camera);
 })();
