@@ -127,6 +127,7 @@ scene.add(rim);
 
 const group = new THREE.Group();
 group.rotation.x = -.16;
+if (innerWidth > innerHeight) group.position.x = -4.6;
 scene.add(group);
 
 // noise texture for sphere surfaces
@@ -148,7 +149,7 @@ function noiseTexture(base, fleck, n=9000) {
   return t;
 }
 const blackTex = noiseTexture('#101013', '#ffffff');
-const whiteTex = noiseTexture('#f4f4f6', '#101013', 5000);
+const whiteTex = noiseTexture('#fafafa', '#101013', 1400);
 const blackMat = new THREE.MeshStandardMaterial({map:blackTex, roughness:.32, metalness:.25});
 const whiteMat = new THREE.MeshStandardMaterial({map:whiteTex, roughness:.55, metalness:.05});
 
@@ -199,6 +200,53 @@ function ringLine(r, opacity, z=0, arc=Math.PI*2, rot=0) {
   ringLine(r, i%2? .28:.5, -1.8 + i*.22, Math.PI*(1.25+((i*37)%60)/60), i*1.13);
 });
 
+// --- reference reproduction: horizontal fine lines through the center ---
+{
+  const lineMat=(o)=>new THREE.LineBasicMaterial({color:0x141418,transparent:true,opacity:o});
+  for(let i=0;i<46;i++){
+    const y=(Math.random()-.5)*3.4 + (Math.random()<.5?0:(Math.random()-.5)*1.2);
+    const x0=-16-Math.random()*6, x1=8+Math.random()*20;
+    const z=-2.4+Math.random()*2.2;
+    const g=new THREE.BufferGeometry().setFromPoints(
+      [new THREE.Vector3(x0,y,z),new THREE.Vector3(x1,y,z)]);
+    group.add(new THREE.Line(g,lineMat(.1+Math.random()*.4)));
+  }
+  // diagonal hairlines fanning to the right
+  for(let i=0;i<16;i++){
+    const a=(Math.random()-.5)*1.5;
+    const r0=6+Math.random()*4, r1=r0+4+Math.random()*9;
+    const g=new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(Math.cos(a)*r0,Math.sin(a)*r0*.86,-1.6),
+      new THREE.Vector3(Math.cos(a)*r1,Math.sin(a)*r1*.86,-1.6)]);
+    group.add(new THREE.Line(g,lineMat(.14+Math.random()*.25)));
+  }
+  // tick dots along two rings
+  const tickPos=[];
+  [[7.4,90],[9.8,130],[5.4,70]].forEach(([r,n])=>{
+    for(let k=0;k<n;k++){
+      if(Math.random()<.3) continue;
+      const t=k/n*Math.PI*2;
+      tickPos.push(Math.cos(t)*r,Math.sin(t)*r*.86,-.6);
+    }
+  });
+  const tg=new THREE.BufferGeometry();
+  tg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(tickPos),3));
+  group.add(new THREE.Points(tg,new THREE.PointsMaterial({
+    color:0x0c0c0f,size:.13,transparent:true,opacity:.85,depthWrite:false})));
+  // scattered small black spheres (decorative, like the reference)
+  for(let i=0;i<26;i++){
+    const r=5.8+Math.pow(Math.random(),.8)*9.5, t=Math.random()*Math.PI*2;
+    const rad=.1+Math.random()*.3;
+    const m=new THREE.Mesh(new THREE.SphereGeometry(rad,28,28),blackMat);
+    m.position.set(Math.cos(t)*r,Math.sin(t)*r*.86,(Math.random()-.5)*3.4);
+    group.add(m);
+  }
+  // grooves on the white disc
+  [4.9,4.2,3.1,2.45].forEach((r,i)=>{
+    ringLine(r,.55,-.9+i*.12,Math.PI*(1.4+i*.18),i*2.1);
+  });
+}
+
 // particle streams (noise-like, flowing)
 const streams=[];
 function makeParticles(a,b,opts={}) {
@@ -232,7 +280,7 @@ for (let i=0;i<FIELD_N;i++){
 const fieldGeo=new THREE.BufferGeometry();
 fieldGeo.setAttribute('position',new THREE.BufferAttribute(fieldPos,3));
 const field=new THREE.Points(fieldGeo,new THREE.PointsMaterial({
-  color:0x141418,size:.07,transparent:true,opacity:.55,depthWrite:false}));
+  color:0x141418,size:.065,transparent:true,opacity:.42,depthWrite:false}));
 group.add(field);
 const fieldBase=fieldPos.slice();
 
@@ -241,6 +289,10 @@ const pickables=[];
 const center=new THREE.Mesh(new THREE.SphereGeometry(1.85,64,64), blackMat);
 center.userData={node:DATA};
 group.add(center); pickables.push(center);
+const core=new THREE.Mesh(new THREE.SphereGeometry(.78,48,48),blackMat);
+core.position.set(0,0,1.55);
+core.userData={node:DATA};
+group.add(core); pickables.push(core);
 const centerLabel=labelSprite('月50万円','',.95);
 centerLabel.position.set(0,-2.75,.6);
 group.add(centerLabel);
