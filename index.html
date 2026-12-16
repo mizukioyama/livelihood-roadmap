@@ -88,7 +88,8 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf7f7f5);
 scene.fog = new THREE.Fog(0xf7f7f5, 26, 46);
 const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, .1, 100);
-camera.position.set(0, 3.2, 31);
+const fitDist = () => innerWidth < innerHeight ? Math.min(52, 31 * Math.pow(innerHeight/innerWidth, .72)) : 31;
+camera.position.set(0, 3.2, fitDist());
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
@@ -98,7 +99,7 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = .06;
 controls.minDistance = 12;
-controls.maxDistance = 46;
+controls.maxDistance = 60;
 controls.maxPolarAngle = Math.PI * .72;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 controls.autoRotate = !reduced;
@@ -203,6 +204,39 @@ function folderTexture(node, open) {
   return t;
 }
 
+function fileTexture(label) {
+  const W=420,H=540,c=document.createElement('canvas');
+  c.width=W;c.height=H;
+  const x=c.getContext('2d');
+  const fold=86;
+  x.fillStyle='rgba(90,100,140,.16)';
+  x.beginPath(); x.moveTo(38,26); x.lineTo(W-fold+8,26); x.lineTo(W-14,fold+18);
+  x.lineTo(W-14,H-16); x.quadraticCurveTo(W-14,H+2,W-32,H+2);
+  x.lineTo(38,H+2); x.quadraticCurveTo(20,H+2,20,H-16);
+  x.lineTo(20,44); x.quadraticCurveTo(20,26,38,26); x.closePath(); x.fill();
+  const grad=x.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'rgba(255,255,255,.96)');
+  grad.addColorStop(1,'rgba(238,240,248,.92)');
+  x.beginPath(); x.moveTo(34,14); x.lineTo(W-fold,14); x.lineTo(W-22,fold+6);
+  x.lineTo(W-22,H-28); x.quadraticCurveTo(W-22,H-10,W-40,H-10);
+  x.lineTo(34,H-10); x.quadraticCurveTo(16,H-10,16,H-28);
+  x.lineTo(16,32); x.quadraticCurveTo(16,14,34,14); x.closePath();
+  x.fillStyle=grad; x.fill();
+  x.lineWidth=3; x.strokeStyle='rgba(170,178,205,.9)'; x.stroke();
+  // folded corner
+  x.beginPath(); x.moveTo(W-fold,14); x.lineTo(W-fold,fold+6); x.lineTo(W-22,fold+6); x.closePath();
+  x.fillStyle='rgba(214,219,236,.95)'; x.fill(); x.stroke();
+  // text lines
+  x.fillStyle='#ccd1e2';
+  for(let i=0;i<3;i++) x.fillRect(52,150+i*40,W-130-(i%2)*60,12);
+  x.fillStyle='#1c1e24'; x.textAlign='left';
+  x.font='700 52px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+  x.fillText(label,52,H-64);
+  const t=new THREE.CanvasTexture(c);
+  t.anisotropy=8; t.colorSpace=THREE.SRGBColorSpace;
+  return t;
+}
+
 const streams=[];
 function makeParticles(a,b,opts={}) {
   const mid=a.clone().add(b).multiplyScalar(.5); mid.z-=1.1;
@@ -237,17 +271,21 @@ DATA.children.forEach((main, i) => {
   folder.userData = {node:main, isFolder:true, open:false};
   group.add(folder);
   pickables.push(folder);
-  const entry = {main, folder, pos, smalls:[], streams:[]};
+  const entry = {main, folder, pos, smalls:[], streams:[], toggledAt:-9, wasOpen:false};
   main.children.forEach((small, j) => {
     const sa = a + THREE.MathUtils.degToRad((j-1)*38);
     const target = new THREE.Vector3(
       pos.x + Math.cos(sa)*R2,
       pos.y + Math.sin(sa)*R2*.82,
       pos.z + (j-1)*1.1);
-    const sp = makeNode({...small, sub:'', detail:`${main.label}の要素：${small.label}`},
-      pos.clone(), 0.01, {font:58});
-    sp.material.opacity = 0;
-    entry.smalls.push({sp, target, home:pos.clone()});
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: fileTexture(small.label), transparent:true, depthWrite:false, opacity:0}));
+    sp.position.copy(pos);
+    sp.scale.set(0.01, 0.013, 1);
+    sp.userData.node = {...small, sub:'', detail:`${main.label}の要素：${small.label}`};
+    group.add(sp);
+    pickables.push(sp);
+    entry.smalls.push({sp, target, home:pos.clone(), idx:j});
     entry.streams.push(makeParticles(pos, target, {count:44, opacity:.75, owner:entry}));
   });
   folders.push(entry);
@@ -310,15 +348,21 @@ const clock = new THREE.Clock();
     }
     st.geo.attributes.position.needsUpdate = true;
   }
+  const now = performance.now()/1000;
   for (const entry of folders) {
     const open = entry.folder.userData.open;
+    if (open !== entry.wasOpen) { entry.wasOpen = open; entry.toggledAt = now; }
     for (const sm of entry.smalls) {
-      const goal = open ? sm.target : sm.home;
-      sm.sp.position.lerp(goal, .09);
-      const gs = open ? 1.9 : 0.01;
-      const cur = sm.sp.scale.x + (gs - sm.sp.scale.x) * .09;
-      sm.sp.scale.set(cur, cur, 1);
-      sm.sp.material.opacity += ((open?1:0) - sm.sp.material.opacity) * .09;
+      const delay = sm.idx * .09;
+      const raw = THREE.MathUtils.clamp((now - entry.toggledAt - delay) / .55, 0, 1);
+      const back = u => 1 + 2.2*Math.pow(u-1,3) + 1.2*Math.pow(u-1,2);
+      const e = open ? back(raw) : 1 - raw*raw;
+      const goal = sm.home.clone().lerp(sm.target, e);
+      goal.y += open ? Math.sin(Math.min(raw,1)*Math.PI) * .55 : 0;
+      sm.sp.position.copy(goal);
+      const sc = Math.max(.01, e);
+      sm.sp.scale.set(1.5*sc, 1.93*sc, 1);
+      sm.sp.material.opacity = THREE.MathUtils.clamp(e*1.4, 0, 1);
     }
   }
   controls.update();
