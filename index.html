@@ -151,7 +151,7 @@ function noiseTexture(base, fleck, n=9000) {
 const blackTex = noiseTexture('#101013', '#ffffff');
 const whiteTex = noiseTexture('#fafafa', '#101013', 1400);
 const blackMat = new THREE.MeshStandardMaterial({map:blackTex, roughness:.32, metalness:.25});
-const whiteMat = new THREE.MeshStandardMaterial({map:whiteTex, roughness:.55, metalness:.05});
+const whiteMat = new THREE.MeshStandardMaterial({map:whiteTex, roughness:.55, metalness:.05, emissive:0x888888, emissiveMap:whiteTex});
 
 function labelSprite(main, sub, scale=1) {
   const W=560,H=sub?190:130,c=document.createElement('canvas');
@@ -175,8 +175,10 @@ function labelSprite(main, sub, scale=1) {
 
 // white base: flat disc stack, separated behind the spheres and never rotated
 const baseGroup = new THREE.Group();
-baseGroup.position.set(group.position.x, 0, -3.2);
-scene.add(baseGroup);
+// screen-fixed: attached to the camera, so orbiting never rotates or moves it
+scene.add(camera);
+camera.add(baseGroup);
+baseGroup.position.set(innerWidth > innerHeight ? -4.9 : 0, 0, -34);
 const disc = new THREE.Mesh(new THREE.CylinderGeometry(5.4, 5.7, .55, 96), whiteMat);
 disc.rotation.x = Math.PI/2;
 disc.position.z = -1.5;
@@ -428,7 +430,6 @@ const clock=new THREE.Clock();
       sm.sl.material.opacity=THREE.MathUtils.clamp(e*1.4,0,1);
     }
   }
-  baseGroup.quaternion.copy(camera.quaternion);
   controls.update();
   renderer.render(scene,camera);
 })();
