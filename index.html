@@ -12,6 +12,20 @@
   body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
     background-image:url("https://mizukioyama.github.io/website/img/shinju-opt.jpg");
     background-repeat:no-repeat;background-size:cover;background-position:center;opacity:.1}
+  #vortex{position:fixed;left:50%;top:50%;width:min(76vmin,760px);height:min(76vmin,760px);
+    transform:translate(-50%,-50%);z-index:0;pointer-events:none;border-radius:50%;
+    background:
+      radial-gradient(circle, transparent 0 17%, rgba(210,220,228,.10) 24%, rgba(210,220,228,.05) 34%,
+        rgba(210,220,228,.11) 44%, rgba(210,220,228,.04) 56%, rgba(210,220,228,.08) 68%,
+        rgba(210,220,228,.02) 80%, transparent 92%),
+      conic-gradient(from 20deg, transparent 0deg, rgba(210,220,228,.07) 40deg, transparent 90deg,
+        rgba(210,220,228,.05) 150deg, transparent 210deg, rgba(210,220,228,.07) 280deg, transparent 340deg);
+    filter:blur(22px);opacity:.55;
+    -webkit-mask-image:radial-gradient(circle, transparent 0 15%, #000 26%, #000 78%, transparent 96%);
+            mask-image:radial-gradient(circle, transparent 0 15%, #000 26%, #000 78%, transparent 96%);
+    animation:vortex 90s linear infinite}
+  @keyframes vortex{to{transform:translate(-50%,-50%) rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){#vortex{animation:none}}
   #app{position:fixed;inset:0;z-index:1}
   canvas{display:block;touch-action:none}
   #grain{position:fixed;inset:-50%;pointer-events:none;z-index:3;opacity:.5;
@@ -55,6 +69,7 @@
 </script>
 </head>
 <body>
+<div id="vortex"></div>
 <div id="app"></div>
 <div id="grain"></div>
 <header>
