@@ -152,7 +152,7 @@ const blackTex = noiseTexture('#101013', '#ffffff');
 const whiteTex = noiseTexture('#fafafa', '#101013', 1400);
 const blackMat = new THREE.MeshStandardMaterial({map:blackTex, roughness:.32, metalness:.25});
 const whiteMat = new THREE.MeshStandardMaterial({map:whiteTex, roughness:.55, metalness:.05});
-const baseMat = new THREE.MeshStandardMaterial({color:0xf7f7f8, roughness:.6, metalness:.02, emissive:0x555555});
+const baseMat = new THREE.MeshStandardMaterial({color:0xf7f7f8, roughness:.6, metalness:.02, emissive:0x555555, fog:false, transparent:true, opacity:.94});
 
 function labelSprite(main, sub, scale=1) {
   const W=560,H=sub?190:130,c=document.createElement('canvas');
@@ -201,7 +201,7 @@ baseGroup.add(disc3);
   x.fillStyle=g; x.fillRect(0,0,256,256);
   const t=new THREE.CanvasTexture(c);
   const sh=new THREE.Mesh(new THREE.PlaneGeometry(14.5,12.5),
-    new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));
+    new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false}));
   sh.position.set(.7,-.9,-1.2);
   baseGroup.add(sh);
 }
