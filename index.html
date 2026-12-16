@@ -96,7 +96,7 @@ const panel = document.getElementById('panel');
 panel.style.display='none';
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xe8e8ec, 34, 58);
+scene.fog = new THREE.Fog(0xe8e8ec, 42, 95);
 const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, .1, 120);
 const fitDist = () => innerWidth < innerHeight
   ? Math.min(56, 30 * Math.pow(innerHeight/innerWidth, .72)) : 30;
@@ -433,7 +433,7 @@ const clock=new THREE.Clock();
   }
   const camDist = camera.position.length();
   baseGroup.position.z = -(camDist + 10);
-  const bs = (camDist + 10) / 40;
+  const bs = Math.pow((camDist + 10) / 40, .55);
   baseGroup.scale.set(bs, bs, bs);
   controls.update();
   renderer.render(scene,camera);
