@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>生計ロードマップ | MIZUKI</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#f4f4f2;color:#1c1e24;
+    font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif}
+  #app{position:fixed;inset:0}
+  canvas{display:block;touch-action:none}
+  header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:2rem;
+    padding:1rem 1.4rem;pointer-events:none;z-index:5}
+  .logo{font-weight:700;letter-spacing:.14em;font-size:.95rem}
+  .logo::before{content:"◇ ";font-weight:400}
+  nav{display:flex;gap:1.6rem;margin:0 auto;font-size:.85rem;color:#7a7f8c}
+  nav b{color:#1c1e24}
+  .avatar{width:2rem;height:2rem;border:1px solid #d8dae2;border-radius:50%;
+    display:grid;place-items:center;background:#fff;font-size:.8rem}
+  #panel{position:fixed;top:4.6rem;right:1.2rem;width:min(19rem,calc(100vw - 2.4rem));
+    background:rgba(255,255,255,.88);backdrop-filter:blur(10px);
+    border:1px solid #e2e4ec;border-radius:1rem;padding:1.1rem 1.2rem;z-index:6;
+    box-shadow:0 18px 40px rgba(30,34,52,.08)}
+  #panel h2{margin:.1rem 0 .4rem;font-size:1.05rem}
+  #panel .sub{color:#7a7f8c;font-size:.8rem;margin-bottom:.7rem}
+  #panel p{margin:.35rem 0;font-size:.88rem;line-height:1.65}
+  #panel .row{display:flex;justify-content:space-between;border-top:1px solid #eceef4;
+    padding:.55rem 0;font-size:.88rem}
+  #panel .row span:last-child{color:#7a7f8c}
+  #hint{position:fixed;left:50%;bottom:1.1rem;transform:translateX(-50%);z-index:5;
+    background:rgba(255,255,255,.85);border:1px solid #e2e4ec;border-radius:999px;
+    padding:.5rem 1.1rem;font-size:.78rem;color:#7a7f8c;white-space:nowrap}
+  @media (max-width:720px){
+    nav{display:none}
+    #panel{top:auto;bottom:3.6rem;right:.8rem;left:.8rem;width:auto;max-height:38vh;overflow:auto}
+  }
+  @media (prefers-reduced-motion:reduce){#hint{display:none}}
+</style>
+<script type="importmap">
+{"imports":{"three":"./three.module.js",
+"three/addons/controls/OrbitControls.js":"./OrbitControls.js"}}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<header>
+  <div class="logo">MIZUKI</div>
+  <nav><b>全体</b><span>Art</span><span>受託</span><span>デジタル</span></nav>
+  <div class="avatar">M</div>
+</header>
+<aside id="panel" aria-live="polite"></aside>
+<div id="hint">ドラッグで回転 ／ ノードをタップで詳細</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const DATA = {
+  id:'center', label:'瑞樹', sub:'中心', detail:'Art・受託・デジタルをひとつの地図でつなぐ。全体を見て、大事なところに集中する。',
+  children:[
+    {id:'time', label:'時間配分', sub:'Art 6割', angle:90, detail:'時間はArt中心。制作を軸に、発信と記録で積み上げる。',
+     children:[{label:'制作'},{label:'発信'},{label:'記録'}]},
+    {id:'juku', label:'受託', sub:'海外志向', angle:30, detail:'収入の柱。海外受託の入口を増やすことが次の一手。コーディングはAIに任せる。',
+     children:[{label:'海外受託'},{label:'Web制作'},{label:'営業'}]},
+    {id:'goal', label:'目標', sub:'月50万円', angle:-30, detail:'2027年に平均月収50万円。継続して積み上げる。',
+     children:[{label:'継続'},{label:'平均月収'},{label:'2027年'}]},
+    {id:'income', label:'収入内訳', sub:'受託中心', angle:-90, detail:'収入は受託中心。受託35万円・Art10万円・デジタル5万円。',
+     children:[{label:'受託35万'},{label:'Art10万'},{label:'デジタル5万'}]},
+    {id:'digital', label:'デジタル', sub:'販売導線', angle:-150, detail:'BOOTH・Gumroad・note記事で、作ったものを売り続ける導線。',
+     children:[{label:'note記事'},{label:'Gumroad'},{label:'BOOTH'}]},
+    {id:'art', label:'Art', sub:'作品・展示', angle:150, detail:'作品販売・展示・公募。時間の6割をここに使う。',
+     children:[{label:'作品販売'},{label:'展示'},{label:'公募'}]},
+  ]
+};
+const PANEL_HOME = `<h2>現在の焦点</h2><div class="sub">生計ロードマップ</div>
+  <div class="row"><span>受託 35万円</span><span>70%</span></div>
+  <div class="row"><span>Art 10万円</span><span>作品販売・展示</span></div>
+  <div class="row"><span>デジタル 5万円</span><span>BOOTH・Gumroad</span></div>
+  <div class="row"><span>目標 月50万円</span><span>2027年・平均月収</span></div>
+  <p><b>時間はArt中心、収入は受託中心です。次は受託の入口を増やします。</b></p>`;
+
+const app = document.getElementById('app');
+const panel = document.getElementById('panel');
+panel.innerHTML = PANEL_HOME;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf7f7f5);
+scene.fog = new THREE.Fog(0xf7f7f5, 26, 46);
+const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, .1, 100);
+camera.position.set(0, 3.2, 31);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+app.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = .06;
+controls.minDistance = 12;
+controls.maxDistance = 46;
+controls.maxPolarAngle = Math.PI * .72;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+controls.autoRotate = !reduced;
+controls.autoRotateSpeed = .55;
+renderer.domElement.addEventListener('pointerdown', () => controls.autoRotate = false, {once:true});
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+key.position.set(6, 10, 8);
+scene.add(key);
+
+const group = new THREE.Group();
+group.rotation.x = -.12;
+scene.add(group);
+
+function labelTexture(main, sub, opts={}) {
+  const S = 512, c = document.createElement('canvas');
+  c.width = c.height = S;
+  const x = c.getContext('2d');
+  const cx = S/2, r = S/2 - 14;
+  x.beginPath(); x.arc(cx, cx+10, r, 0, Math.PI*2);
+  x.fillStyle = 'rgba(120,128,160,.16)'; x.fill();
+  x.beginPath(); x.arc(cx, cx, r, 0, Math.PI*2);
+  x.fillStyle = opts.fill || '#ffffff'; x.fill();
+  x.lineWidth = opts.ring ? 5 : 3;
+  x.strokeStyle = opts.ring || '#d9dce8'; x.stroke();
+  if (opts.icon) {
+    x.beginPath(); x.arc(cx, cx-88, 34, 0, Math.PI*2);
+    x.lineWidth = 4; x.strokeStyle = '#2a2d36'; x.stroke();
+  }
+  x.fillStyle = '#1c1e24'; x.textAlign = 'center';
+  x.font = `700 ${opts.font || 62}px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif`;
+  x.fillText(main, cx, cx + (opts.icon ? 62 : 22));
+  if (sub) {
+    x.fillStyle = '#82879a';
+    x.font = `400 40px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif`;
+    x.fillText(sub, cx, cx + (opts.icon ? 122 : 84));
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const pickables = [];
+function makeNode(node, pos, size, opts={}) {
+  const mat = new THREE.SpriteMaterial({map: labelTexture(node.label, node.sub, opts), transparent:true, depthWrite:false});
+  const sp = new THREE.Sprite(mat);
+  sp.position.copy(pos);
+  sp.scale.set(size, size, 1);
+  sp.userData.node = node;
+  group.add(sp);
+  pickables.push(sp);
+  return sp;
+}
+function makeLine(a, b, opacity=.5) {
+  const mid = a.clone().add(b).multiplyScalar(.5);
+  mid.z -= 1.1;
+  const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+  const geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(40));
+  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({color:0xc3c8da, transparent:true, opacity}));
+  group.add(line);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 16),
+    new THREE.MeshBasicMaterial({color:0xffffff}));
+  dot.position.copy(curve.getPoint(.5));
+  group.add(dot);
+}
+
+const centerPos = new THREE.Vector3(0, 0, 0);
+makeNode(DATA, centerPos, 4.6, {fill:'#f3eef7', ring:'#cdbfdd', font:72});
+const R1 = 7.6, R2 = 3.4;
+DATA.children.forEach((main, i) => {
+  const a = THREE.MathUtils.degToRad(main.angle);
+  const z = (i % 2 === 0 ? 1.4 : -1.4);
+  const pos = new THREE.Vector3(Math.cos(a)*R1, Math.sin(a)*R1*.82, z);
+  makeLine(centerPos, pos, .65);
+  makeNode(main, pos, 3.5, {icon:true});
+  main.children.forEach((small, j) => {
+    const sa = a + THREE.MathUtils.degToRad((j-1)*38);
+    const sp = new THREE.Vector3(
+      pos.x + Math.cos(sa)*R2,
+      pos.y + Math.sin(sa)*R2*.82,
+      pos.z + (j-1)*1.1);
+    makeLine(pos, sp, .4);
+    makeNode({...small, sub:'', detail:`${main.label}の要素：${small.label}`}, sp, 1.9, {font:58});
+  });
+});
+
+// faint orbit rings for depth
+[ R1, R1 + R2 ].forEach((r, i) => {
+  const pts = [];
+  for (let k=0;k<=128;k++){ const t=k/128*Math.PI*2; pts.push(new THREE.Vector3(Math.cos(t)*r, Math.sin(t)*r*.82, i? -2.2 : 2.2)); }
+  const ring = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({color:0xdfe2ee, transparent:true, opacity:.55}));
+  group.add(ring);
+});
+
+const ray = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downAt = null;
+renderer.domElement.addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downAt) return;
+  const moved = Math.hypot(e.clientX-downAt[0], e.clientY-downAt[1]);
+  downAt = null;
+  if (moved > 6) return;
+  pointer.set((e.clientX/innerWidth)*2-1, -(e.clientY/innerHeight)*2+1);
+  ray.setFromCamera(pointer, camera);
+  const hit = ray.intersectObjects(pickables, false)[0];
+  if (!hit) { panel.innerHTML = PANEL_HOME; return; }
+  const n = hit.object.userData.node;
+  panel.innerHTML = `<h2>${n.label}</h2><div class="sub">${n.sub || ''}</div><p>${n.detail || ''}</p>`;
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+const clock = new THREE.Clock();
+(function tick(){
+  requestAnimationFrame(tick);
+  const t = clock.getElapsedTime();
+  if (!reduced) group.position.y = Math.sin(t*.5)*.18;
+  controls.update();
+  renderer.render(scene, camera);
+})();
+</script>
+</body>
+</html>
