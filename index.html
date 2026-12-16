@@ -6,78 +6,88 @@
 <title>生計ロードマップ | MIZUKI</title>
 <style>
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;overflow:hidden;background:#f4f4f2;color:#1c1e24;
+  html,body{margin:0;height:100%;overflow:hidden;background:#ececee;color:#0a0a0c;
     font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif}
   #app{position:fixed;inset:0}
   canvas{display:block;touch-action:none}
+  #grain{position:fixed;inset:-50%;pointer-events:none;z-index:3;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+    animation:grain 1.2s steps(4) infinite}
+  @keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-2%,1%)}
+    50%{transform:translate(1%,-2%)}75%{transform:translate(-1%,-1%)}100%{transform:translate(0,0)}}
   header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:2rem;
     padding:1rem 1.4rem;pointer-events:none;z-index:5}
-  .logo{font-weight:700;letter-spacing:.14em;font-size:.95rem}
-  .logo::before{content:"◇ ";font-weight:400}
-  nav{display:flex;gap:1.6rem;margin:0 auto;font-size:.85rem;color:#7a7f8c}
-  nav b{color:#1c1e24}
-  .avatar{width:2rem;height:2rem;border:1px solid #d8dae2;border-radius:50%;
-    display:grid;place-items:center;background:#fff;font-size:.8rem}
+  .logo{font-weight:800;letter-spacing:.14em;font-size:.95rem}
+  .logo::before{content:"● ";font-size:.7rem}
+  nav{display:flex;gap:1.6rem;margin:0 auto;font-size:.85rem;color:#6a6a72}
+  nav b{color:#0a0a0c}
+  .avatar{width:2rem;height:2rem;border:1.5px solid #0a0a0c;border-radius:50%;
+    display:grid;place-items:center;background:#fff;font-size:.8rem;font-weight:700}
+  #title{position:fixed;left:1.4rem;top:4.2rem;z-index:5;pointer-events:none}
+  #title h1{margin:0;font-size:clamp(1.3rem,3vw,2rem);font-weight:800;letter-spacing:.04em}
+  #title p{margin:.3rem 0 0;color:#55555e;font-size:.82rem}
   #panel{position:fixed;top:4.6rem;right:1.2rem;width:min(19rem,calc(100vw - 2.4rem));
-    background:rgba(255,255,255,.88);backdrop-filter:blur(10px);
-    border:1px solid #e2e4ec;border-radius:1rem;padding:1.1rem 1.2rem;z-index:6;
-    box-shadow:0 18px 40px rgba(30,34,52,.08)}
-  #panel h2{margin:.1rem 0 .4rem;font-size:1.05rem}
-  #panel .sub{color:#7a7f8c;font-size:.8rem;margin-bottom:.7rem}
+    background:rgba(255,255,255,.9);backdrop-filter:blur(10px);
+    border:1.5px solid #0a0a0c;border-radius:.4rem;padding:1.1rem 1.2rem;z-index:6;
+    box-shadow:8px 8px 0 rgba(10,10,12,.9)}
+  #panel h2{margin:.1rem 0 .4rem;font-size:1.05rem;font-weight:800}
+  #panel .sub{color:#55555e;font-size:.8rem;margin-bottom:.7rem}
   #panel p{margin:.35rem 0;font-size:.88rem;line-height:1.65}
-  #panel .row{display:flex;justify-content:space-between;border-top:1px solid #eceef4;
+  #panel .row{display:flex;justify-content:space-between;border-top:1px solid #d4d4da;
     padding:.55rem 0;font-size:.88rem}
-  #panel .row span:last-child{color:#7a7f8c}
+  #panel .row span:last-child{color:#55555e}
   #hint{position:fixed;left:50%;bottom:1.1rem;transform:translateX(-50%);z-index:5;
-    background:rgba(255,255,255,.85);border:1px solid #e2e4ec;border-radius:999px;
-    padding:.5rem 1.1rem;font-size:.78rem;color:#7a7f8c;white-space:nowrap}
+    background:#0a0a0c;color:#fff;border-radius:999px;
+    padding:.5rem 1.1rem;font-size:.78rem;white-space:nowrap}
   @media (max-width:720px){
     nav{display:none}
-    #panel{top:auto;bottom:3.6rem;right:.8rem;left:.8rem;width:auto;max-height:38vh;overflow:auto}
+    #panel{top:auto;bottom:3.6rem;right:.8rem;left:.8rem;width:auto;max-height:36vh;overflow:auto}
+    #title{top:3.6rem}
   }
-  @media (prefers-reduced-motion:reduce){#hint{display:none}}
+  @media (prefers-reduced-motion:reduce){#grain{animation:none}}
 </style>
 <script type="importmap">
-{"imports":{"three":"./three.module.js",
-"three/addons/controls/OrbitControls.js":"./OrbitControls.js"}}
+{"imports":{"three":"./three.module.js","three/addons/controls/OrbitControls.js":"./OrbitControls.js"}}
 </script>
 </head>
 <body>
 <div id="app"></div>
+<div id="grain"></div>
 <header>
   <div class="logo">MIZUKI</div>
   <nav><b>全体</b><span>Art</span><span>受託</span><span>デジタル</span></nav>
   <div class="avatar">M</div>
 </header>
+<div id="title"><h1>生計ロードマップ</h1><p>粒子とノイズ、同心円の地図</p></div>
 <aside id="panel" aria-live="polite"></aside>
-<div id="hint">ドラッグで回転 ／ ノードをタップで詳細</div>
+<div id="hint">ドラッグで回転 ／ 球体をタップで詳細</div>
 
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const DATA = {
-  id:'center', label:'瑞樹', sub:'中心', detail:'Art・受託・デジタルをひとつの地図でつなぐ。全体を見て、大事なところに集中する。',
+  id:'center', label:'瑞樹', sub:'月50万円', detail:'Art・受託・デジタルをひとつの地図でつなぐ。全体を見て、大事なところに集中する。',
   children:[
-    {id:'time', label:'時間配分', sub:'Art 6割', angle:90, detail:'時間はArt中心。制作を軸に、発信と記録で積み上げる。',
+    {id:'time', label:'時間配分', sub:'Art 6割', angle:90, r:6.2, detail:'時間はArt中心。制作を軸に、発信と記録で積み上げる。',
      children:[{label:'制作'},{label:'発信'},{label:'記録'}]},
-    {id:'juku', label:'受託', sub:'海外志向', angle:30, detail:'収入の柱。海外受託の入口を増やすことが次の一手。コーディングはAIに任せる。',
+    {id:'juku', label:'受託', sub:'35万円', angle:32, r:8.4, detail:'収入の柱。海外受託の入口を増やすことが次の一手。コーディングはAIに任せる。',
      children:[{label:'海外受託'},{label:'Web制作'},{label:'営業'}]},
-    {id:'goal', label:'目標', sub:'月50万円', angle:-30, detail:'2027年に平均月収50万円。継続して積み上げる。',
+    {id:'goal', label:'目標', sub:'2027年', angle:-28, r:7.2, detail:'2027年に平均月収50万円。継続して積み上げる。',
      children:[{label:'継続'},{label:'平均月収'},{label:'2027年'}]},
-    {id:'income', label:'収入内訳', sub:'受託中心', angle:-90, detail:'収入は受託中心。受託35万円・Art10万円・デジタル5万円。',
+    {id:'income', label:'収入内訳', sub:'受託中心', angle:-88, r:9.2, detail:'収入は受託中心。受託35万円・Art10万円・デジタル5万円。',
      children:[{label:'受託35万'},{label:'Art10万'},{label:'デジタル5万'}]},
-    {id:'digital', label:'デジタル', sub:'販売導線', angle:-150, detail:'BOOTH・Gumroad・note記事で、作ったものを売り続ける導線。',
+    {id:'digital', label:'デジタル', sub:'5万円', angle:-148, r:8.0, detail:'BOOTH・Gumroad・note記事で、作ったものを売り続ける導線。',
      children:[{label:'note記事'},{label:'Gumroad'},{label:'BOOTH'}]},
-    {id:'art', label:'Art', sub:'作品・展示', angle:150, detail:'作品販売・展示・公募。時間の6割をここに使う。',
+    {id:'art', label:'Art', sub:'10万円', angle:152, r:9.6, detail:'作品販売・展示・公募。時間の6割をここに使う。',
      children:[{label:'作品販売'},{label:'展示'},{label:'公募'}]},
   ]
 };
 const PANEL_HOME = `<h2>現在の焦点</h2><div class="sub">生計ロードマップ</div>
-  <div class="row"><span>受託 35万円</span><span>70%</span></div>
-  <div class="row"><span>Art 10万円</span><span>作品販売・展示</span></div>
-  <div class="row"><span>デジタル 5万円</span><span>BOOTH・Gumroad</span></div>
-  <div class="row"><span>目標 月50万円</span><span>2027年・平均月収</span></div>
+  <div class="row"><span>● 受託 35万円</span><span>70%</span></div>
+  <div class="row"><span>● Art 10万円</span><span>作品販売・展示</span></div>
+  <div class="row"><span>● デジタル 5万円</span><span>BOOTH・Gumroad</span></div>
+  <div class="row"><span>● 目標 月50万円</span><span>2027年・平均月収</span></div>
   <p><b>時間はArt中心、収入は受託中心です。次は受託の入口を増やします。</b></p>`;
 
 const app = document.getElementById('app');
@@ -85,11 +95,12 @@ const panel = document.getElementById('panel');
 panel.innerHTML = PANEL_HOME;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xf7f7f5);
-scene.fog = new THREE.Fog(0xf7f7f5, 26, 46);
-const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, .1, 100);
-const fitDist = () => innerWidth < innerHeight ? Math.min(52, 31 * Math.pow(innerHeight/innerWidth, .72)) : 31;
-camera.position.set(0, 3.2, fitDist());
+scene.background = new THREE.Color(0xececee);
+scene.fog = new THREE.Fog(0xececee, 30, 55);
+const camera = new THREE.PerspectiveCamera(42, innerWidth/innerHeight, .1, 120);
+const fitDist = () => innerWidth < innerHeight
+  ? Math.min(56, 30 * Math.pow(innerHeight/innerWidth, .72)) : 30;
+camera.position.set(0, 5.5, fitDist());
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
@@ -99,274 +110,247 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = .06;
 controls.minDistance = 12;
-controls.maxDistance = 60;
-controls.maxPolarAngle = Math.PI * .72;
+controls.maxDistance = 64;
+controls.maxPolarAngle = Math.PI * .74;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 controls.autoRotate = !reduced;
-controls.autoRotateSpeed = .55;
+controls.autoRotateSpeed = .5;
 renderer.domElement.addEventListener('pointerdown', () => controls.autoRotate = false, {once:true});
 
-scene.add(new THREE.AmbientLight(0xffffff, 1.15));
-const key = new THREE.DirectionalLight(0xffffff, 1.6);
-key.position.set(6, 10, 8);
+scene.add(new THREE.AmbientLight(0xffffff, .85));
+const key = new THREE.DirectionalLight(0xffffff, 2.6);
+key.position.set(-7, 11, 9);
 scene.add(key);
+const rim = new THREE.DirectionalLight(0xffffff, 1.1);
+rim.position.set(9, -4, -6);
+scene.add(rim);
 
 const group = new THREE.Group();
-group.rotation.x = -.12;
+group.rotation.x = -.16;
 scene.add(group);
 
-function labelTexture(main, sub, opts={}) {
-  const S = 512, c = document.createElement('canvas');
-  c.width = c.height = S;
-  const x = c.getContext('2d');
-  const cx = S/2, r = S/2 - 14;
-  x.beginPath(); x.arc(cx, cx+10, r, 0, Math.PI*2);
-  x.fillStyle = 'rgba(120,128,160,.16)'; x.fill();
-  x.beginPath(); x.arc(cx, cx, r, 0, Math.PI*2);
-  x.fillStyle = opts.fill || '#ffffff'; x.fill();
-  x.lineWidth = opts.ring ? 5 : 3;
-  x.strokeStyle = opts.ring || '#d9dce8'; x.stroke();
-  if (opts.icon) {
-    x.beginPath(); x.arc(cx, cx-88, 34, 0, Math.PI*2);
-    x.lineWidth = 4; x.strokeStyle = '#2a2d36'; x.stroke();
+// noise texture for sphere surfaces
+function noiseTexture(base, fleck, n=9000) {
+  const S=512, c=document.createElement('canvas');
+  c.width=c.height=S;
+  const x=c.getContext('2d');
+  x.fillStyle=base; x.fillRect(0,0,S,S);
+  for (let i=0;i<n;i++) {
+    x.fillStyle = fleck;
+    x.globalAlpha = Math.random()*.55;
+    const r = Math.random()*1.8+.4;
+    x.beginPath(); x.arc(Math.random()*S, Math.random()*S, r, 0, Math.PI*2); x.fill();
   }
-  x.fillStyle = '#1c1e24'; x.textAlign = 'center';
-  x.font = `700 ${opts.font || 62}px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif`;
-  x.fillText(main, cx, cx + (opts.icon ? 62 : 22));
-  if (sub) {
-    x.fillStyle = '#82879a';
-    x.font = `400 40px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif`;
-    x.fillText(sub, cx, cx + (opts.icon ? 122 : 84));
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace;
+  x.globalAlpha=1;
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.colorSpace=THREE.SRGBColorSpace;
   return t;
 }
+const blackTex = noiseTexture('#101013', '#ffffff');
+const whiteTex = noiseTexture('#f4f4f6', '#101013', 5000);
+const blackMat = new THREE.MeshStandardMaterial({map:blackTex, roughness:.32, metalness:.25});
+const whiteMat = new THREE.MeshStandardMaterial({map:whiteTex, roughness:.55, metalness:.05});
 
-const pickables = [];
-function makeNode(node, pos, size, opts={}) {
-  const mat = new THREE.SpriteMaterial({map: labelTexture(node.label, node.sub, opts), transparent:true, depthWrite:false});
-  const sp = new THREE.Sprite(mat);
-  sp.position.copy(pos);
-  sp.scale.set(size, size, 1);
-  sp.userData.node = node;
-  group.add(sp);
-  pickables.push(sp);
+function labelSprite(main, sub, scale=1) {
+  const W=560,H=sub?190:130,c=document.createElement('canvas');
+  c.width=W;c.height=H;
+  const x=c.getContext('2d');
+  x.textAlign='center';
+  x.fillStyle='#0a0a0c';
+  x.font='800 74px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+  x.fillText('● '+main, W/2, 82);
+  if (sub) {
+    x.fillStyle='#55555e';
+    x.font='400 52px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
+    x.fillText(sub, W/2, 156);
+  }
+  const t=new THREE.CanvasTexture(c);
+  t.anisotropy=8; t.colorSpace=THREE.SRGBColorSpace;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t, transparent:true, depthWrite:false}));
+  sp.scale.set(3.4*scale, 3.4*scale*H/W, 1);
   return sp;
 }
-function folderTexture(node, open) {
-  const W=640,H=512,c=document.createElement('canvas');
-  c.width=W;c.height=H;
-  const x=c.getContext('2d');
-  const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();};
-  // shadow
-  x.fillStyle='rgba(90,100,140,.18)'; rr(46,120,W-80,H-150,42); x.fill();
-  // papers peeking out (more visible when open)
-  const lift=open?46:16;
-  x.save(); x.translate(W/2,150-lift); x.rotate(-.05);
-  x.fillStyle='rgba(255,255,255,.95)'; rr(-190,-70,380,210,18); x.fill();
-  x.strokeStyle='#dfe2ee'; x.stroke();
-  x.fillStyle='#c9cede';
-  for(let i=0;i<4;i++) x.fillRect(-150,-30+i*34,300-(i%2)*70,10);
-  x.restore();
-  x.save(); x.translate(W/2+30,158-lift*.6); x.rotate(.04);
-  x.fillStyle='rgba(243,238,247,.95)'; rr(-180,-60,360,190,18); x.fill();
-  x.strokeStyle='#ddd3ea'; x.stroke(); x.restore();
-  // glass folder body with tab
-  const grad=x.createLinearGradient(0,120,0,H-40);
-  grad.addColorStop(0,'rgba(255,255,255,.72)');
-  grad.addColorStop(1,'rgba(226,231,244,.55)');
-  x.beginPath();
-  x.moveTo(40,H-60); x.lineTo(40,168); x.quadraticCurveTo(40,132,78,132);
-  x.lineTo(238,132); x.quadraticCurveTo(268,132,286,158);
-  x.lineTo(306,186); x.quadraticCurveTo(322,208,352,208);
-  x.lineTo(W-78,208); x.quadraticCurveTo(W-40,208,W-40,246);
-  x.lineTo(W-40,H-60); x.quadraticCurveTo(W-40,H-24,W-76,H-24);
-  x.lineTo(76,H-24); x.quadraticCurveTo(40,H-24,40,H-60); x.closePath();
-  x.fillStyle=grad; x.fill();
-  x.lineWidth=3; x.strokeStyle='rgba(170,178,205,.85)'; x.stroke();
-  // gloss
-  x.save(); x.clip();
-  const gloss=x.createLinearGradient(0,120,W,H);
-  gloss.addColorStop(0,'rgba(255,255,255,.5)'); gloss.addColorStop(.45,'rgba(255,255,255,0)');
-  x.fillStyle=gloss; x.fillRect(0,110,W,H);
-  x.restore();
-  x.fillStyle='#1c1e24'; x.textAlign='left';
-  x.font='700 58px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
-  x.fillText(node.label,72,H-118);
-  x.fillStyle='#82879a';
-  x.font='400 38px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
-  x.fillText(node.sub||'',72,H-62);
-  x.textAlign='right';
-  x.fillText((node.children?node.children.length:0)+' items',W-72,H-62);
-  const t=new THREE.CanvasTexture(c);
-  t.anisotropy=8; t.colorSpace=THREE.SRGBColorSpace;
-  return t;
-}
 
-function fileTexture(label) {
-  const W=420,H=540,c=document.createElement('canvas');
-  c.width=W;c.height=H;
-  const x=c.getContext('2d');
-  const fold=86;
-  x.fillStyle='rgba(90,100,140,.16)';
-  x.beginPath(); x.moveTo(38,26); x.lineTo(W-fold+8,26); x.lineTo(W-14,fold+18);
-  x.lineTo(W-14,H-16); x.quadraticCurveTo(W-14,H+2,W-32,H+2);
-  x.lineTo(38,H+2); x.quadraticCurveTo(20,H+2,20,H-16);
-  x.lineTo(20,44); x.quadraticCurveTo(20,26,38,26); x.closePath(); x.fill();
-  const grad=x.createLinearGradient(0,0,0,H);
-  grad.addColorStop(0,'rgba(255,255,255,.96)');
-  grad.addColorStop(1,'rgba(238,240,248,.92)');
-  x.beginPath(); x.moveTo(34,14); x.lineTo(W-fold,14); x.lineTo(W-22,fold+6);
-  x.lineTo(W-22,H-28); x.quadraticCurveTo(W-22,H-10,W-40,H-10);
-  x.lineTo(34,H-10); x.quadraticCurveTo(16,H-10,16,H-28);
-  x.lineTo(16,32); x.quadraticCurveTo(16,14,34,14); x.closePath();
-  x.fillStyle=grad; x.fill();
-  x.lineWidth=3; x.strokeStyle='rgba(170,178,205,.9)'; x.stroke();
-  // folded corner
-  x.beginPath(); x.moveTo(W-fold,14); x.lineTo(W-fold,fold+6); x.lineTo(W-22,fold+6); x.closePath();
-  x.fillStyle='rgba(214,219,236,.95)'; x.fill(); x.stroke();
-  // text lines
-  x.fillStyle='#ccd1e2';
-  for(let i=0;i<3;i++) x.fillRect(52,150+i*40,W-130-(i%2)*60,12);
-  x.fillStyle='#1c1e24'; x.textAlign='left';
-  x.font='700 52px "Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif';
-  x.fillText(label,52,H-64);
-  const t=new THREE.CanvasTexture(c);
-  t.anisotropy=8; t.colorSpace=THREE.SRGBColorSpace;
-  return t;
-}
+// concentric white disc + rings (the reference's layered circles)
+const disc = new THREE.Mesh(new THREE.CylinderGeometry(5.4, 5.7, .55, 96), whiteMat);
+disc.rotation.x = Math.PI/2;
+disc.position.z = -1.5;
+group.add(disc);
+const disc2 = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.8, .5, 96), whiteMat);
+disc2.rotation.x = Math.PI/2;
+disc2.position.z = -1.0;
+group.add(disc2);
 
+function ringLine(r, opacity, z=0, arc=Math.PI*2, rot=0) {
+  const pts=[];
+  const seg=Math.max(24, Math.floor(160*arc/(Math.PI*2)));
+  for (let k=0;k<=seg;k++){
+    const t=rot + k/seg*arc;
+    pts.push(new THREE.Vector3(Math.cos(t)*r, Math.sin(t)*r*.86, z));
+  }
+  const line=new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({color:0x141418, transparent:true, opacity}));
+  group.add(line);
+  return line;
+}
+[2.6,3.4,4.4,5.4,6.4,7.4,8.6,9.8,11.0].forEach((r,i)=>{
+  ringLine(r, i%2? .28:.5, -1.8 + i*.22, Math.PI*(1.25+((i*37)%60)/60), i*1.13);
+});
+
+// particle streams (noise-like, flowing)
 const streams=[];
 function makeParticles(a,b,opts={}) {
-  const mid=a.clone().add(b).multiplyScalar(.5); mid.z-=1.1;
+  const mid=a.clone().add(b).multiplyScalar(.5); mid.z-=1.2;
   const curve=new THREE.QuadraticBezierCurve3(a.clone(),mid,b.clone());
-  const N=opts.count||70;
+  const N=opts.count||90;
   const pos=new Float32Array(N*3);
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  const mat=new THREE.PointsMaterial({color:opts.color||0x9aa5c4,size:opts.size||.13,
+  const mat=new THREE.PointsMaterial({color:0x0c0c0f,size:opts.size||.11,
     transparent:true,opacity:0,depthWrite:false,sizeAttenuation:true});
   const points=new THREE.Points(geo,mat);
   group.add(points);
-  const stream={curve,geo,mat,N,phase:Math.random(),speed:opts.speed||.06,
-    targetOpacity:opts.opacity??.85,owner:opts.owner||null};
+  const stream={curve,geo,mat,N,phase:Math.random(),speed:opts.speed||.07,
+    targetOpacity:opts.opacity??.9,owner:opts.owner||null};
   streams.push(stream);
   return stream;
 }
 
-const centerPos = new THREE.Vector3(0, 0, 0);
-makeNode(DATA, centerPos, 4.6, {fill:'#f3eef7', ring:'#cdbfdd', font:72});
-const R1 = 7.6, R2 = 3.4;
+// ambient noise particle field, drifting
+const FIELD_N=2600;
+const fieldPos=new Float32Array(FIELD_N*3);
+const fieldSeed=new Float32Array(FIELD_N);
+for (let i=0;i<FIELD_N;i++){
+  const r=3+Math.pow(Math.random(),.6)*13, t=Math.random()*Math.PI*2;
+  fieldPos[i*3]=Math.cos(t)*r;
+  fieldPos[i*3+1]=Math.sin(t)*r*.86;
+  fieldPos[i*3+2]=(Math.random()-.5)*7;
+  fieldSeed[i]=Math.random()*Math.PI*2;
+}
+const fieldGeo=new THREE.BufferGeometry();
+fieldGeo.setAttribute('position',new THREE.BufferAttribute(fieldPos,3));
+const field=new THREE.Points(fieldGeo,new THREE.PointsMaterial({
+  color:0x141418,size:.07,transparent:true,opacity:.55,depthWrite:false}));
+group.add(field);
+const fieldBase=fieldPos.slice();
+
+const pickables=[];
+// center sphere
+const center=new THREE.Mesh(new THREE.SphereGeometry(1.85,64,64), blackMat);
+center.userData={node:DATA};
+group.add(center); pickables.push(center);
+const centerLabel=labelSprite('月50万円','',.95);
+centerLabel.position.set(0,-2.75,.6);
+group.add(centerLabel);
+
 const folders=[];
-DATA.children.forEach((main, i) => {
-  const a = THREE.MathUtils.degToRad(main.angle);
-  const z = (i % 2 === 0 ? 1.4 : -1.4);
-  const pos = new THREE.Vector3(Math.cos(a)*R1, Math.sin(a)*R1*.82, z);
-  makeParticles(centerPos, pos, {count:80, opacity:.9});
-  const folder = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: folderTexture(main,false), transparent:true, depthWrite:false}));
-  folder.position.copy(pos);
-  folder.scale.set(4.4, 3.52, 1);
-  folder.userData = {node:main, isFolder:true, open:false};
-  group.add(folder);
-  pickables.push(folder);
-  const entry = {main, folder, pos, smalls:[], streams:[], toggledAt:-9, wasOpen:false};
-  main.children.forEach((small, j) => {
-    const sa = a + THREE.MathUtils.degToRad((j-1)*38);
-    const target = new THREE.Vector3(
-      pos.x + Math.cos(sa)*R2,
-      pos.y + Math.sin(sa)*R2*.82,
-      pos.z + (j-1)*1.1);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: fileTexture(small.label), transparent:true, depthWrite:false, opacity:0}));
+DATA.children.forEach((main,i)=>{
+  const a=THREE.MathUtils.degToRad(main.angle);
+  const pos=new THREE.Vector3(Math.cos(a)*main.r, Math.sin(a)*main.r*.86, (i%2? -1.2:1.2));
+  makeParticles(new THREE.Vector3(0,0,0), pos, {count:110, opacity:.95});
+  const sphere=new THREE.Mesh(new THREE.SphereGeometry(.92,56,56), blackMat);
+  sphere.position.copy(pos);
+  sphere.userData={node:main, isFolder:true, open:false};
+  group.add(sphere); pickables.push(sphere);
+  const label=labelSprite(main.label, main.sub, .92);
+  label.position.copy(pos).add(new THREE.Vector3(0,-1.55,.4));
+  group.add(label);
+  const entry={main, folder:sphere, pos, smalls:[], streams:[], toggledAt:-9, wasOpen:false};
+  main.children.forEach((small,j)=>{
+    const sa=a+THREE.MathUtils.degToRad((j-1)*34);
+    const target=new THREE.Vector3(
+      pos.x+Math.cos(sa)*2.9, pos.y+Math.sin(sa)*2.9*.86, pos.z+(j-1)*1.0);
+    const sp=new THREE.Mesh(new THREE.SphereGeometry(.42,40,40),
+      j===1? whiteMat : blackMat);
     sp.position.copy(pos);
-    sp.scale.set(0.01, 0.013, 1);
-    sp.userData.node = {...small, sub:'', detail:`${main.label}の要素：${small.label}`};
-    group.add(sp);
-    pickables.push(sp);
-    entry.smalls.push({sp, target, home:pos.clone(), idx:j});
-    entry.streams.push(makeParticles(pos, target, {count:44, opacity:.75, owner:entry}));
+    sp.scale.setScalar(.01);
+    sp.userData={node:{...small, sub:'', detail:`${main.label}の要素：${small.label}`}};
+    group.add(sp); pickables.push(sp);
+    const sl=labelSprite(small.label,'',.62);
+    sl.position.copy(pos);
+    sl.material.opacity=0;
+    group.add(sl);
+    entry.smalls.push({sp, sl, target, home:pos.clone(), idx:j});
+    entry.streams.push(makeParticles(pos,target,{count:56,opacity:.85,owner:entry}));
   });
   folders.push(entry);
 });
 
-// faint orbit rings for depth
-[ R1, R1 + R2 ].forEach((r, i) => {
-  const pts = [];
-  for (let k=0;k<=128;k++){ const t=k/128*Math.PI*2; pts.push(new THREE.Vector3(Math.cos(t)*r, Math.sin(t)*r*.82, i? -2.2 : 2.2)); }
-  const ring = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints(pts),
-    new THREE.LineBasicMaterial({color:0xdfe2ee, transparent:true, opacity:.55}));
-  group.add(ring);
-});
-
-const ray = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-let downAt = null;
-renderer.domElement.addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
-renderer.domElement.addEventListener('pointerup', e => {
-  if (!downAt) return;
-  const moved = Math.hypot(e.clientX-downAt[0], e.clientY-downAt[1]);
-  downAt = null;
-  if (moved > 6) return;
-  pointer.set((e.clientX/innerWidth)*2-1, -(e.clientY/innerHeight)*2+1);
-  ray.setFromCamera(pointer, camera);
-  const hit = ray.intersectObjects(pickables, false)[0];
-  if (!hit) { panel.innerHTML = PANEL_HOME; return; }
-  const n = hit.object.userData.node;
-  if (hit.object.userData.isFolder) {
-    const entry = folders.find(f => f.folder === hit.object);
-    entry.folder.userData.open = !entry.folder.userData.open;
-    entry.folder.material.map = folderTexture(n, entry.folder.userData.open);
-    entry.folder.material.needsUpdate = true;
+const ray=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+let downAt=null;
+renderer.domElement.addEventListener('pointerdown',e=>downAt=[e.clientX,e.clientY]);
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(!downAt) return;
+  const moved=Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1]);
+  downAt=null;
+  if(moved>6) return;
+  pointer.set((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);
+  ray.setFromCamera(pointer,camera);
+  const hit=ray.intersectObjects(pickables,false)[0];
+  if(!hit){ panel.innerHTML=PANEL_HOME; return; }
+  const n=hit.object.userData.node;
+  if(hit.object.userData.isFolder){
+    hit.object.userData.open=!hit.object.userData.open;
   }
-  panel.innerHTML = `<h2>${n.label}</h2><div class="sub">${n.sub || ''}</div><p>${n.detail || ''}</p>`;
+  panel.innerHTML=`<h2>${n.label}</h2><div class="sub">${n.sub||''}</div><p>${n.detail||''}</p>`;
 });
 
-addEventListener('resize', () => {
-  camera.aspect = innerWidth/innerHeight;
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(innerWidth,innerHeight);
 });
 
-const clock = new THREE.Clock();
+const clock=new THREE.Clock();
 (function tick(){
   requestAnimationFrame(tick);
-  const t = clock.getElapsedTime();
-  if (!reduced) group.position.y = Math.sin(t*.5)*.18;
-  for (const st of streams) {
-    const want = st.owner ? (st.owner.folder.userData.open ? st.targetOpacity : 0) : st.targetOpacity;
-    st.mat.opacity += (want - st.mat.opacity) * .08;
-    if (st.mat.opacity < .01) continue;
-    const arr = st.geo.attributes.position.array;
-    for (let k=0;k<st.N;k++) {
-      const u = (k/st.N + (reduced?0:t*st.speed) + st.phase) % 1;
-      const pt = st.curve.getPoint(u);
-      const wob = Math.sin(u*22 + t*2 + k)*.045;
-      arr[k*3]=pt.x+wob; arr[k*3+1]=pt.y+wob*.6; arr[k*3+2]=pt.z;
+  const t=clock.getElapsedTime();
+  if(!reduced){
+    group.position.y=Math.sin(t*.5)*.16;
+    center.rotation.y=t*.25;
+    for(const entry of folders) entry.folder.rotation.y=t*.4;
+    const arr=fieldGeo.attributes.position.array;
+    for(let i=0;i<FIELD_N;i++){
+      arr[i*3]  =fieldBase[i*3]  +Math.sin(t*.35+fieldSeed[i])*.35;
+      arr[i*3+1]=fieldBase[i*3+1]+Math.cos(t*.28+fieldSeed[i]*1.7)*.3;
     }
-    st.geo.attributes.position.needsUpdate = true;
+    fieldGeo.attributes.position.needsUpdate=true;
   }
-  const now = performance.now()/1000;
-  for (const entry of folders) {
-    const open = entry.folder.userData.open;
-    if (open !== entry.wasOpen) { entry.wasOpen = open; entry.toggledAt = now; }
-    for (const sm of entry.smalls) {
-      const delay = sm.idx * .09;
-      const raw = THREE.MathUtils.clamp((now - entry.toggledAt - delay) / .55, 0, 1);
-      const back = u => 1 + 2.2*Math.pow(u-1,3) + 1.2*Math.pow(u-1,2);
-      const e = open ? back(raw) : 1 - raw*raw;
-      const goal = sm.home.clone().lerp(sm.target, e);
-      goal.y += open ? Math.sin(Math.min(raw,1)*Math.PI) * .55 : 0;
+  for(const st of streams){
+    const want=st.owner?(st.owner.folder.userData.open?st.targetOpacity:0):st.targetOpacity;
+    st.mat.opacity+=(want-st.mat.opacity)*.08;
+    if(st.mat.opacity<.01) continue;
+    const arr=st.geo.attributes.position.array;
+    for(let k=0;k<st.N;k++){
+      const u=(k/st.N+(reduced?0:t*st.speed)+st.phase)%1;
+      const pt=st.curve.getPoint(u);
+      const wob=Math.sin(u*26+t*2.4+k*1.7)*.07;
+      arr[k*3]=pt.x+wob; arr[k*3+1]=pt.y+wob*.7; arr[k*3+2]=pt.z+Math.cos(u*20+k)*.05;
+    }
+    st.geo.attributes.position.needsUpdate=true;
+  }
+  const now=performance.now()/1000;
+  for(const entry of folders){
+    const open=entry.folder.userData.open;
+    if(open!==entry.wasOpen){ entry.wasOpen=open; entry.toggledAt=now; }
+    for(const sm of entry.smalls){
+      const delay=sm.idx*.09;
+      const raw=THREE.MathUtils.clamp((now-entry.toggledAt-delay)/.55,0,1);
+      const back=u=>1+2.2*Math.pow(u-1,3)+1.2*Math.pow(u-1,2);
+      const e=open?back(raw):1-raw*raw;
+      const goal=sm.home.clone().lerp(sm.target,e);
+      goal.y+=open?Math.sin(Math.min(raw,1)*Math.PI)*.5:0;
       sm.sp.position.copy(goal);
-      const sc = Math.max(.01, e);
-      sm.sp.scale.set(1.5*sc, 1.93*sc, 1);
-      sm.sp.material.opacity = THREE.MathUtils.clamp(e*1.4, 0, 1);
+      sm.sp.scale.setScalar(Math.max(.01,e));
+      sm.sl.position.copy(goal).add(new THREE.Vector3(0,-.85,.3));
+      sm.sl.material.opacity=THREE.MathUtils.clamp(e*1.4,0,1);
     }
   }
   controls.update();
-  renderer.render(scene, camera);
+  renderer.render(scene,camera);
 })();
 </script>
 </body>
